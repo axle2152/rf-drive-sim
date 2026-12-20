@@ -4,12 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rf-drive-sim"
-version = "0.1.0"
+version = "0.2.0"
 description = "Repeatable FM receiver tests with stereo audio and IQ replay"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.22", "scipy>=1.8"]
 
+[project.optional-dependencies]
+zmq = ["pyzmq>=23"]
+
 [project.scripts]
+rf-drive-replay = "rf_drive_sim.replay:main"
 rf-drive-sim = "rf_drive_sim.__main__:main"
 
 [tool.setuptools]

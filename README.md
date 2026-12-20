@@ -5,9 +5,17 @@ stereo WAV, or open the IQ recording in
 [All-Mode Receiver](https://github.com/axle2152/all-mode-receiver) to hear what
 its stereo blend, static cut and other DSP do on the same stretch of road.
 
-**0.1 runs offline.** The included drive is a synthetic distance profile.
-It has two moving reflections, a weak signal and a short dropout. It does not
-use terrain or maps yet. It writes files and never opens an SDR or transmits.
+**0.2 adds [bench replay](REPLAY.md)** for existing 0.1 recordings.
+The renderer still runs offline. It creates a synthetic distance profile
+with two moving reflections, a weak signal and a short dropout. It does not
+use terrain or maps yet. Only the explicit HackRF command opens a radio.
+
+| Goal | Command after rendering runs/ge below |
+| --- | --- |
+| Test CPU throughput without hardware | `python -m rf_drive_sim.replay benchmark runs/ge.cs8` |
+| Plot estimated channel power every 10 ms | `python -m rf_drive_sim.replay levels runs/ge.cs8 runs/ge.csv` |
+| Feed GNU Radio on this PC | `python -m rf_drive_sim.replay zmq runs/ge.cs8` |
+| Feed a receiver over coax | [Conducted HackRF setup](REPLAY.md#conducted-hackrf-setup) |
 
 ## First drive
 
@@ -120,9 +128,7 @@ of motion. It does not predict physical scatterer locations.
   across machines. The program does not model analog hardware or USB loss.
 
 The stereo settings follow the [Crosby and multipath experiments](https://github.com/axle2152/gr-flowgraphs).
-Future work includes calibrated conducted HackRF playback and geographic
-route generation. Those can use the same channel profiles independently of
-the receiver.
+A future geographic route generator can feed the same channel model.
 
 ## Checks
 
@@ -131,7 +137,8 @@ python -m unittest discover -s tests -v
 ```
 
 The tests cover filter continuity, fractional delay, Doppler, seeded motion,
-stereo routing, IQ metadata, WAV input and output selection. No dongle or GNU
-Radio installation is required for rendering or unit tests.
+stereo routing, IQ metadata, WAV input, power measurement and replay. GNU
+Radio and ZeroMQ tests skip when their dependencies are unavailable. The
+tests use memory sinks and simulated driver settings. No radio is opened.
 
 Licensed under GPLv3. See [LICENSE](LICENSE).
